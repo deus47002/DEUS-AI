@@ -13,3 +13,6 @@ python-docx
 openpyxl
 gunicorn
 numpy
+pandas
+requests
+yfinance
