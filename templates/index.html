@@ -297,7 +297,130 @@ body {
     .scanner-header { flex-direction: column; align-items: flex-start; gap: 10px; }
     .scanner-title { font-size: 20px; }
 }
-   </style>
+   /* ==================================================
+   SETTINGS MODAL / PANEL FIX
+================================================== */
+
+/* Make sure any settings/modal container is hidden by default and centered when opened */
+.modal,
+.settings-modal,
+#settingsModal,
+#deusSettingsModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 99999;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal.active,
+.modal.show,
+.modal.open,
+.settings-modal.active,
+.settings-modal.show,
+#settingsModal.active,
+#deusSettingsModal.active {
+    display: flex;
+}
+
+.modal-content,
+.settings-content,
+.settings-card,
+.settings-panel,
+.modal > div,
+.settings-modal > div {
+    background: #171a21;
+    border: 1px solid #292d36;
+    border-radius: 16px;
+    padding: 22px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+    color: #e2e8f0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Titles inside settings */
+.modal h1, .modal h2, .modal h3,
+.settings-modal h1, .settings-modal h2, .settings-modal h3,
+#settingsModal h1, #settingsModal h2, #settingsModal h3,
+#deusSettingsModal h1, #deusSettingsModal h2, #deusSettingsModal h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+/* Labels and text inside settings */
+.modal p, .modal label, .modal span,
+.settings-modal p, .settings-modal label, .settings-modal span,
+#settingsModal p, #settingsModal label, #settingsModal span,
+#deusSettingsModal p, #deusSettingsModal label, #deusSettingsModal span {
+    font-size: 13px;
+    color: #b6bdc9;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* Inputs / selects inside settings */
+.modal input, .modal select,
+.settings-modal input, .settings-modal select,
+#settingsModal input, #settingsModal select,
+#deusSettingsModal input, #deusSettingsModal select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #353a45;
+    background: #0f1117;
+    color: white;
+    font-size: 14px;
+    margin-bottom: 12px;
+    outline: none;
+}
+
+/* Buttons inside settings */
+.modal button,
+.settings-modal button,
+#settingsModal button,
+#deusSettingsModal button {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #353a45;
+    background: #20242d;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 4px 6px 4px 0;
+}
+
+.modal button:hover,
+.settings-modal button:hover,
+#settingsModal button:hover,
+#deusSettingsModal button:hover {
+    background: #292e38;
+}
+
+/* Close (X) button if it's plain text */
+.modal .close, .settings-modal .close,
+#settingsModal .close, #deusSettingsModal .close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    color: #9da3af;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+</style>
 
 </head>
 
