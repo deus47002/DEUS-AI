@@ -7499,6 +7499,100 @@ window.addEventListener("resize", () => {
 });
         
     </script>
+    <script>
+(function () {
+  window.addEventListener("load", () => {
+    const inputBox = document.querySelector(".input-box") || document.querySelector(".input-area");
+    const chat = document.querySelector(".chat") || document.getElementById("chat");
+    if (!inputBox || !chat) return;
+
+    // 🎨 TEXT → IMAGE
+    const genBtn = document.createElement("button");
+    genBtn.textContent = "🎨";
+    genBtn.title = "Generate image from text";
+    genBtn.style.cssText = "background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;padding:8px;";
+    genBtn.onclick = async () => {
+      const prompt = window.prompt("Describe the image you want:");
+      if (!prompt) return;
+
+      const userMsg = document.createElement("div");
+      userMsg.className = "user-message message";
+      userMsg.textContent = "🎨 " + prompt;
+      chat.appendChild(userMsg);
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const res = await fetch("/deus_image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (data.image_url) {
+          const imgMsg = document.createElement("div");
+          imgMsg.className = "deus-message message";
+          imgMsg.innerHTML = `<img src="${data.image_url}" style="max-width:100%;border-radius:12px;" />`;
+          chat.appendChild(imgMsg);
+          chat.scrollTop = chat.scrollHeight;
+        }
+      } catch (err) {
+        alert("Image generation failed: " + err.message);
+      }
+    };
+
+    // 🖼️ IMAGE → IMAGE
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "🖼️";
+    editBtn.title = "Edit a photo with AI";
+    editBtn.style.cssText = "background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;padding:8px;";
+    editBtn.onclick = () => {
+      const picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = "image/*";
+      picker.onchange = async () => {
+        const file = picker.files[0];
+        if (!file) return;
+
+        const prompt = window.prompt("How do you want to edit this photo?");
+        if (!prompt) return;
+
+        const userMsg = document.createElement("div");
+        userMsg.className = "user-message message";
+        userMsg.textContent = "🖼️ Editing: " + prompt;
+        chat.appendChild(userMsg);
+        chat.scrollTop = chat.scrollHeight;
+
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const base64 = reader.result.split(",")[1];
+          try {
+            const res = await fetch("/deus_image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ prompt, image_base64: base64 })
+            });
+            const data = await res.json();
+            if (data.image_url) {
+              const imgMsg = document.createElement("div");
+              imgMsg.className = "deus-message message";
+              imgMsg.innerHTML = `<img src="${data.image_url}" style="max-width:100%;border-radius:12px;" />`;
+              chat.appendChild(imgMsg);
+              chat.scrollTop = chat.scrollHeight;
+            }
+          } catch (err) {
+            alert("Image edit failed: " + err.message);
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+      picker.click();
+    };
+
+    inputBox.appendChild(genBtn);
+    inputBox.appendChild(editBtn);
+  });
+})();
+</script>
 
 </body>
 
