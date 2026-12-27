@@ -1785,6 +1785,79 @@ body.deus-locked {
         .deus-file-chip button:hover { color: #fff; }
         .input-box.voice-active .deus-tool-btn { display: none; }
 
+        /* =========================
+   SMARTPHONE FIT FIX
+   ========================= */
+@media (max-width: 768px) {
+  body {
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 80%;
+    max-width: 300px;
+    z-index: 5000;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    display: flex;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+
+  .main {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .topbar {
+    padding: 0 12px;
+    height: 52px;
+    flex-shrink: 0;
+  }
+
+  .chat {
+    padding: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .input-area {
+    padding: 8px;
+    flex-shrink: 0;
+  }
+
+  .input-box {
+    padding: 4px;
+    max-width: 100%;
+  }
+
+  #messageInput {
+    min-width: 0;
+    font-size: 15px;
+    padding: 10px;
+  }
+
+  .voice-btn, .send-btn {
+    padding: 9px 11px;
+    font-size: 16px;
+  }
+
+  .summary-grid,
+  .score-grid,
+  .timeframe-grid,
+  .trade-grid,
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}
     </style>
 
 </head>
@@ -7369,7 +7442,16 @@ document.addEventListener(
         } else {
             deusTalkSince = 0;
         }
-    }
+function toggleDeusSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+}
+function updateMobileMenuBtn() {
+  const btn = document.getElementById('mobileMenuBtn');
+  if (btn) btn.style.display = window.innerWidth <= 768 ? 'inline-block' : 'none';
+}
+window.addEventListener('resize', updateMobileMenuBtn);
+updateMobileMenuBtn();
+        
     </script>
 
 </body>
