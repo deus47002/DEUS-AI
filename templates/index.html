@@ -7593,6 +7593,77 @@ window.addEventListener("resize", () => {
   });
 })();
 </script>
+    <script>
+(function () {
+  function renderImagesInNode(node) {
+    if (!node || node.nodeType !== 1) return;
+
+    // Walk through text nodes only (avoid touching images already rendered)
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null, false);
+    let textNode;
+    const toReplace = [];
+
+    while ((textNode = walker.nextNode())) {
+      const text = textNode.nodeValue;
+      if (text && text.includes("[[IMAGE:")) {
+        toReplace.push(textNode);
+      }
+    }
+
+    toReplace.forEach((tn) => {
+      const text = tn.nodeValue;
+      const regex = /\[\[IMAGE:\s*([\s\S]*?)\]\]/gi;
+      const frag = document.createDocumentFragment();
+      let lastIndex = 0;
+      let match;
+
+      while ((match = regex.exec(text)) !== null) {
+        // Add text before match
+        if (match.index > lastIndex) {
+          frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+
+        const prompt = match[1].trim();
+        const encoded = encodeURIComponent(prompt);
+        const url = `https://image.pollinations.ai/prompt/${encoded}?width=768&height=768&nologo=true`;
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = prompt;
+        img.style.cssText = "max-width:100%;border-radius:12px;margin:10px 0;display:block;";
+        frag.appendChild(img);
+
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+
+      tn.parentNode.replaceChild(frag, tn);
+    });
+  }
+
+  // Watch for DEUS replies being added to the chat
+  window.addEventListener("load", () => {
+    const chat = document.querySelector(".chat") || document.getElementById("chat") || document.getElementById("messages");
+    if (!chat) return;
+
+    // Process existing messages
+    chat.querySelectorAll(".deus-message").forEach(renderImagesInNode);
+
+    // Watch for new messages
+    const obs = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) renderImagesInNode(n);
+        });
+      });
+    });
+    obs.observe(chat, { childList: true, subtree: true });
+  });
+})();
+</script>
 
 </body>
 
