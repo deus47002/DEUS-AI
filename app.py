@@ -2668,10 +2668,50 @@ def node_chat_bridge():
         traceback.print_exc()
         return jsonify({"reply": "❌ Bro, DEUS had a problem connecting to its AI brain."})
 
+
+# ============================================================
+# DEUS UNIFIED IMAGE ENGINE (generate + edit)
+# ============================================================
+import urllib.parse as _urlparse
+import base64 as _b64
+
+@app.route("/deus_image", methods=["POST"])
+@unlock_required
+def deus_image():
+    data = request.get_json() or {}
+    prompt = str(data.get("prompt", "")).strip()
+    image_b64 = data.get("image_base64", "")
+
+    if not prompt:
+        return jsonify({"error": "No prompt provided"}), 400
+
+    encoded_prompt = _urlparse.quote(prompt)
+
+    # If image is provided → we EDIT it
+    if image_b64:
+        data_url = f"data:image/png;base64,{image_b64}"
+        src = _urlparse.quote(data_url, safe="")
+        final_url = (
+            f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+            f"?image={src}&width=1024&height=1024&nologo=true"
+        )
+        mode = "edit"
+    else:
+        final_url = (
+            f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+            f"?width=1024&height=1024&nologo=true"
+        )
+        mode = "generate"
+
+    return jsonify({
+        "success": True,
+        "mode": mode,
+        "prompt": prompt,
+        "image_url": final_url
+    })
 # ============================================================
 # START DEUS
 # ============================================================
-
 if __name__ == "__main__":
 
     print()
