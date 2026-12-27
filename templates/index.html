@@ -7451,6 +7451,52 @@ function updateMobileMenuBtn() {
 }
 window.addEventListener('resize', updateMobileMenuBtn);
 updateMobileMenuBtn();
+        // Auto-scroll to the start of the latest message
+function deusAutoScroll() {
+  const chat =
+    document.getElementById("chat") ||
+    document.querySelector(".chat") ||
+    document.querySelector(".messages") ||
+    document.getElementById("messages");
+
+  if (!chat) return;
+
+  const messages = chat.querySelectorAll(".deus-message, .user-message, .message");
+  if (!messages.length) return;
+
+  const last = messages[messages.length - 1];
+  const top = last.offsetTop - 16;
+
+  chat.scrollTo({
+    top: Math.max(0, top),
+    behavior: "smooth"
+  });
+}
+
+// Watch the chat box and scroll whenever something changes
+document.addEventListener("DOMContentLoaded", () => {
+  const chat =
+    document.getElementById("chat") ||
+    document.querySelector(".chat") ||
+    document.querySelector(".messages") ||
+    document.getElementById("messages");
+
+  if (!chat) return;
+
+  const observer = new MutationObserver(() => {
+    setTimeout(deusAutoScroll, 100);
+  });
+
+  observer.observe(chat, {
+    childList: true,
+    subtree: true
+  });
+});
+
+// Also re-scroll when keyboard opens on phone
+window.addEventListener("resize", () => {
+  setTimeout(deusAutoScroll, 250);
+});
         
     </script>
 
